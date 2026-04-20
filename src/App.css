@@ -39,8 +39,8 @@ img { display: block; max-width: 100%; }
 
 /* --- Fade-in Animation --- */
 .fade-in {
-  opacity: 0;
-  transform: translateY(28px);
+  opacity: 1;
+  transform: translateY(0);
   transition: opacity 0.8s ease, transform 0.8s ease;
 }
 .fade-in.visible {
