@@ -36,22 +36,51 @@ function useFadeIn() {
 /* ─── Components ─── */
 function Nav() {
   const [scrolled, setScrolled] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50)
     window.addEventListener('scroll', onScroll)
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  const closeMenu = () => setMenuOpen(false)
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : ''
+    return () => { document.body.style.overflow = '' }
+  }, [menuOpen])
+
   return (
-    <nav className={`nav ${scrolled ? 'nav--scrolled' : ''}`}>
-      <span className="nav-logo">風 KAZE</span>
-      <div className="nav-links">
-        <a href="#about">About</a>
-        <a href="#menu">Menu</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#visit">Visit</a>
+    <>
+      <nav className={`nav ${scrolled ? 'nav--scrolled' : ''}`}>
+        <span className="nav-logo">風 KAZE</span>
+        <div className="nav-links">
+          <a href="#about">About</a>
+          <a href="#menu">Menu</a>
+          <a href="#gallery">Gallery</a>
+          <a href="#visit">Visit</a>
+        </div>
+        <button
+          className={`hamburger ${menuOpen ? 'hamburger--open' : ''}`}
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle menu"
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+      </nav>
+
+      {/* Mobile overlay */}
+      <div className={`mobile-overlay ${menuOpen ? 'mobile-overlay--open' : ''}`}>
+        <div className="mobile-menu">
+          <a href="#about" onClick={closeMenu}>About</a>
+          <a href="#menu" onClick={closeMenu}>Menu</a>
+          <a href="#gallery" onClick={closeMenu}>Gallery</a>
+          <a href="#visit" onClick={closeMenu}>Visit</a>
+        </div>
       </div>
-    </nav>
+    </>
   )
 }
 
@@ -94,7 +123,11 @@ function MenuSection() {
       <p className="section-subtitle">A curated selection of coffee, matcha & pastry</p>
       <div className="menu-grid">
         {menuItems.map((item, i) => (
-          <div key={i} className="menu-card">
+          <div
+            key={i}
+            className="menu-card"
+            style={{ transitionDelay: visible ? `${i * 100}ms` : '0ms' }}
+          >
             <div className="menu-card-img" style={{ backgroundImage: `url('/images/${item.img}')` }} />
             <div className="menu-card-body">
               <h3>{item.name}</h3>
@@ -110,18 +143,45 @@ function MenuSection() {
 
 function Gallery() {
   const [ref, visible] = useFadeIn()
+  const [lightbox, setLightbox] = useState(null)
+
+  const openLightbox = (item) => setLightbox(item)
+  const closeLightbox = () => setLightbox(null)
+
+  useEffect(() => {
+    if (lightbox !== null) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => { document.body.style.overflow = '' }
+  }, [lightbox])
+
   return (
     <section id="gallery" ref={ref} className={`section gallery ${visible ? 'fade-visible' : 'fade-hidden'}`}>
       <div className="section-kanji">景</div>
       <h2 className="section-title">Gallery</h2>
       <div className="gallery-grid">
         {galleryItems.map((item, i) => (
-          <div key={i} className="gallery-item">
+          <div key={i} className="gallery-item" onClick={() => openLightbox(item)}>
             <img src={`/images/${item.img}`} alt={item.label} loading="lazy" />
             <span className="gallery-label">{item.label}</span>
           </div>
         ))}
       </div>
+
+      {/* Lightbox Modal */}
+      {lightbox && (
+        <div className="lightbox-overlay" onClick={closeLightbox}>
+          <button className="lightbox-close" onClick={closeLightbox} aria-label="Close lightbox">
+            ✕
+          </button>
+          <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
+            <img src={`/images/${lightbox.img}`} alt={lightbox.label} />
+            <span className="lightbox-label">{lightbox.label}</span>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
@@ -149,12 +209,13 @@ function Visit() {
         <div className="visit-map">
           <iframe
             title="KAZE COFFEE Location"
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3241.7!2d139.7!3d35.66!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3241.7!2d139.7!3d35.68!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x60188bfbd0bf0eaf%3A0x12345!2z5pel5pys6Kqe5aVi!5e0!3m2!1sen!2sjp!4v1"
             width="100%"
             height="300"
             style={{ border: 0 }}
             allowFullScreen=""
             loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
           />
         </div>
       </div>
