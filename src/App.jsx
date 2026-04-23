@@ -122,20 +122,31 @@ function MenuSection() {
       <h2 className="section-title">Our Menu</h2>
       <p className="section-subtitle">A curated selection of coffee, matcha & pastry</p>
       <div className="menu-grid">
-        {menuItems.map((item, i) => (
-          <div
-            key={i}
-            className="menu-card"
-            style={{ transitionDelay: visible ? `${i * 100}ms` : '0ms' }}
-          >
-            <div className="menu-card-img" style={{ backgroundImage: `url('/images/${item.img}')` }} />
+        {menuItems.map((item, i) => {
+          // Add background-position offsets for duplicated images to differentiate cards
+          const bgPositions = {
+            0: 'center',      // Houjicha Latte
+            1: 'center',      // Cold Brew
+            2: 'top right',   // Ceremonial Matcha (same image as Houjicha, offset)
+            3: 'center',      // Matcha Mochi
+            4: 'top left',    // Azuki Croissant (same image as Matcha Mochi, offset)
+            5: 'bottom center' // Kinako Cookie (same image as Matcha Mochi, offset)
+          }
+          return (
+            <div
+              key={i}
+              className="menu-card"
+              style={{ transitionDelay: visible ? `${i * 100}ms` : '0ms' }}
+            >
+              <div className="menu-card-img" style={{ backgroundImage: `url('/images/${item.img}')`, backgroundPosition: bgPositions[i] }} />
             <div className="menu-card-body">
               <h3>{item.name}</h3>
               <p className="menu-desc">{item.desc}</p>
               <span className="menu-price">{item.price}</span>
             </div>
           </div>
-        ))}
+          )
+        })}
       </div>
     </section>
   )
